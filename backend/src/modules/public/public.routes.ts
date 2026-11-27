@@ -64,6 +64,39 @@ publicRoutes.post('/orders', requireAuth, validateBody(orderSchema), async (req,
   res.status(201).json({ data })
 })
 
+publicRoutes.get('/orders', requireAuth, async (req, res) => {
+  const orders = await prisma.order.findMany({
+    where: { userId: req.user!.id },
+    include: { items: true },
+    orderBy: { createdAt: 'desc' },
+  })
+  res.json({
+    data: orders.map((order) => ({
+      id: order.id,
+      reference: order.reference,
+      status: order.status,
+      paymentMethod: order.paymentMethod,
+      subtotal: Number(order.subtotal),
+      shippingFee: Number(order.shippingFee),
+      total: Number(order.total),
+      customerName: order.customerName,
+      address: order.address,
+      city: order.city,
+      createdAt: order.createdAt.toISOString(),
+      items: order.items.map((item) => ({
+        id: item.id,
+        productName: item.productName,
+        sku: item.sku,
+        size: item.size,
+        color: item.color,
+        unitPrice: Number(item.unitPrice),
+        quantity: item.quantity,
+        lineTotal: Number(item.lineTotal),
+      })),
+    })),
+  })
+})
+
 publicRoutes.post('/contact', validateBody(contactSchema), async (req, res) => {
   const submission = await prisma.contactSubmission.create({ data: req.body })
   res.status(201).json({

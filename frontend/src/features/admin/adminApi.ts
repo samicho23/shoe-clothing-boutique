@@ -5,9 +5,36 @@ export type AuditLog = { id: string; action: string; resource: string; resourceI
 export type AdminRole = { id: string; name: string; description?: string | null; isSystem: boolean; permissions?: Array<{ permission: AdminPermission }> }
 export type AdminPermission = { id: string; name: string; resource: string; action: string; description?: string | null }
 
+export type StaffRole = 'ADMIN' | 'MANAGER' | 'CASHIER' | 'INVENTORY_STAFF'
+export type StaffMember = {
+  id: string
+  firstName: string
+  lastName: string
+  name: string
+  email: string
+  phoneNumber: string
+  status: 'PENDING' | 'ACTIVE' | 'SUSPENDED'
+  role: StaffRole | 'UNASSIGNED'
+  roleId: string | null
+  createdAt: string
+}
+export type StaffInput = {
+  firstName: string
+  lastName: string
+  email: string
+  phoneNumber?: string
+  password: string
+  role: StaffRole
+}
+
 export const getAdminOverview = async () => (await api.get<{ data: AdminOverview }>('/admin/overview')).data.data
 export const getAdminAuditLogs = async (limit = 20) => (await api.get<{ data: AuditLog[] }>('/admin/audit-logs', { params: { limit } })).data.data
-export const getAdminUsers = async (search?: string) => (await api.get<{ data: unknown[] }>('/admin/users', { params: search ? { search } : undefined })).data.data
+export const getAdminUsers = async (search?: string) => (await api.get<{ data: StaffMember[] }>('/admin/users', { params: { ...(search ? { search } : {}), scope: 'staff' } })).data.data
+export const getStaff = getAdminUsers
+export const createStaff = async (input: StaffInput) => (await api.post<{ data: StaffMember }>('/admin/users', input)).data.data
+export const updateStaff = async (id: string, input: { status?: StaffMember['status']; role?: StaffRole }) => (
+  await api.patch<{ data: StaffMember }>(`/admin/users/${id}`, input)
+).data.data
 export const getAdminContacts = async (resolved?: boolean) => (await api.get<{ data: unknown[] }>('/admin/contacts', { params: resolved === undefined ? undefined : { resolved } })).data.data
 export const getAdminNews = async () => (await api.get<{ data: unknown[] }>('/admin/news')).data.data
 export const createAdminNews = async (input: Record<string, unknown>) => (await api.post<{ data: unknown }>('/admin/news', input)).data.data

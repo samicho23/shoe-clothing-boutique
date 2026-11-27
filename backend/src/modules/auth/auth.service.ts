@@ -12,7 +12,9 @@ import { logger } from '../../config/logger.js'
 export const login = async ({ email, password }: LoginInput) => {
   const user = await prisma.user.findUnique({ where: { email }, include: { roles: { include: { role: true } } } })
   if (!user || user.status !== 'ACTIVE' || !user.email || !await comparePassword(password, user.password)) return null
-  const role = (user.roles[0]?.role.name ?? 'CASHIER') as UserRole
+  const assignedRole = user.roles[0]?.role.name
+  if (!assignedRole) return null
+  const role = assignedRole as UserRole
   const authUser = { id: user.id, name: `${user.firstName} ${user.lastName}`, email: user.email, role }
   return { token: signToken(authUser), user: authUser }
 }
@@ -28,19 +30,21 @@ export const register = async ({ firstName, lastName, email, phoneNumber, passwo
       phoneNumber,
       password: await hashPassword(password),
       status: 'ACTIVE',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
       roles: {
         create: {
           role: {
             connectOrCreate: {
-              where: { name: 'CASHIER' },
-              create: { name: 'CASHIER', description: 'Point-of-sale access', isSystem: true },
+              where: { name: 'CUSTOMER' },
+              create: { name: 'CUSTOMER', description: 'Boutique customer account', isSystem: true },
             },
           },
         },
       },
     },
   })
-  const authUser = { id: user.id, name: `${user.firstName} ${user.lastName}`, email: user.email!, role: 'CASHIER' as UserRole }
+  const authUser = { id: user.id, name: `${user.firstName} ${user.lastName}`, email: user.email!, role: 'CUSTOMER' as UserRole }
   return { token: signToken(authUser), user: authUser }
 }
 

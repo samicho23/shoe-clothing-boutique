@@ -19,6 +19,7 @@ export function ResourcePage({ resource }: { resource: WorkspaceResource }) {
   const [formOpen, setFormOpen] = useState(false)
   const [name, setName] = useState('')
   const config = labels[resource]
+  const canWrite = ['categories', 'customers', 'suppliers'].includes(resource)
   const query = useWorkspaceResource(resource, search)
   const deleteMutation = useDeleteWorkspaceRecord(resource)
   const records = query.data?.data ?? []
@@ -33,9 +34,9 @@ export function ResourcePage({ resource }: { resource: WorkspaceResource }) {
   }
 
   return <section className="page-section">
-    <div className="page-heading"><div><p className="eyebrow">WORKSPACE / {config.title.toUpperCase()}</p><h1>{config.title}</h1><p className="muted">{config.description}</p></div><button className="button primary" onClick={() => setFormOpen(true)}><Plus size={17} />Add {resource.slice(0, -1)}</button></div>
-    {formOpen && <form className="card inline-form" onSubmit={submit}><label>Name<input value={name} onChange={(event) => setName(event.target.value)} required autoFocus /></label><button className="button primary" type="submit">Save</button><button className="button secondary" type="button" onClick={() => setFormOpen(false)}>Cancel</button></form>}
-    <section className="card module-card"><div className="module-toolbar"><div className="table-search"><Search size={16} /><input placeholder={`Search ${config.title.toLowerCase()}...`} value={search} onChange={(event) => setSearch(event.target.value)} /></div></div>{query.isError ? <p className="auth-error">Unable to load {config.title.toLowerCase()}.</p> : query.isLoading ? <p className="muted">Loading...</p> : records.length === 0 ? <p className="muted">No records found.</p> : <div className="table-wrap"><table><thead><tr>{config.columns.map(([, label]) => <th key={label}>{label}</th>)}<th /></tr></thead><tbody>{records.map((record) => <tr key={record.id}>{config.columns.map(([key]) => <td key={key}>{formatValue(record, key)}</td>)}<td><button className="icon-btn" title="Delete" onClick={() => deleteMutation.mutate(record.id)} disabled={deleteMutation.isPending}><Trash2 size={15} /></button></td></tr>)}</tbody></table></div>}</section>
+    <div className="page-heading"><div><p className="eyebrow">WORKSPACE / {config.title.toUpperCase()}</p><h1>{config.title}</h1><p className="muted">{config.description}</p></div>{canWrite && <button className="button primary" onClick={() => setFormOpen(true)}><Plus size={17} />Add {resource.slice(0, -1)}</button>}</div>
+    {canWrite && formOpen && <form className="card inline-form" onSubmit={submit}><label>Name<input value={name} onChange={(event) => setName(event.target.value)} required autoFocus /></label><button className="button primary" type="submit">Save</button><button className="button secondary" type="button" onClick={() => setFormOpen(false)}>Cancel</button></form>}
+    <section className="card module-card"><div className="module-toolbar"><div className="table-search"><Search size={16} /><input placeholder={`Search ${config.title.toLowerCase()}...`} value={search} onChange={(event) => setSearch(event.target.value)} /></div></div>{query.isError ? <p className="auth-error">Unable to load {config.title.toLowerCase()}.</p> : query.isLoading ? <p className="muted">Loading...</p> : records.length === 0 ? <p className="muted">No records found.</p> : <div className="table-wrap"><table><thead><tr>{config.columns.map(([, label]) => <th key={label}>{label}</th>)}{canWrite && <th />}</tr></thead><tbody>{records.map((record) => <tr key={record.id}>{config.columns.map(([key]) => <td key={key}>{formatValue(record, key)}</td>)}{canWrite && <td><button className="icon-btn" title="Delete" onClick={() => deleteMutation.mutate(record.id)} disabled={deleteMutation.isPending}><Trash2 size={15} /></button></td>}</tr>)}</tbody></table></div>}</section>
   </section>
 }
 

@@ -67,7 +67,7 @@
   letter-spacing: -0.05em;
   text-transform: lowercase;
 }
-.store-nav { display: flex; gap: 1.75rem; font-size: 0.86rem; font-weight: 600; }
+.store-nav { display: flex; align-items: center; gap: clamp(0.65rem, 1.3vw, 1.25rem); font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
 .store-nav a { color: var(--ink-soft); padding-bottom: 2px; border-bottom: 1px solid transparent; }
 .store-nav a:hover, .store-nav a.active { color: var(--ink); border-bottom-color: var(--ink); }
 .store-actions { display: flex; align-items: center; gap: 1.1rem; margin-left: auto; }
@@ -275,6 +275,13 @@
 .store-catalog-head .store-muted { margin-top: 0.9rem; }
 .store-catalog-visual { border-radius: 1.5rem; overflow: hidden; aspect-ratio: 16 / 9; background: var(--surface); }
 .store-catalog-visual img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.store-catalog-visual.is-collection { position: relative; background: #e9e4dc; }
+.store-catalog-visual.is-collection img { object-fit: cover; object-position: center 38%; padding: 0; mix-blend-mode: normal; }
+.store-collection-stamp { position: absolute; right: 1rem; bottom: 1rem; background: #111; color: #fff; border-radius: 50%; width: 5.8rem; height: 5.8rem; display: grid; place-content: center; text-align: center; font-size: 0.62rem; line-height: 1.4; font-weight: 800; letter-spacing: 0.12em; transform: rotate(9deg); }
+.store-collection-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin: -0.75rem 0 2.5rem; }
+.store-collection-gallery-item { overflow: hidden; border-radius: 0.9rem; aspect-ratio: 1.35 / 1; background: var(--surface); }
+.store-collection-gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.store-collection-gallery-item:hover img { transform: scale(1.04); }
 .store-filters { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2.25rem; flex-wrap: wrap; }
 .store-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .store-chips button {
@@ -287,6 +294,10 @@
   color: var(--ink-soft);
 }
 .store-chips button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.store-filter-groups { display: flex; flex-direction: column; gap: 0.7rem; }
+.store-style-chips button { font-size: 0.78rem; padding: 0.4rem 0.85rem; }
+.store-style-chips button small { margin-left: 0.35rem; opacity: 0.55; font-weight: 700; }
+.store-style-chips button.active small { opacity: 0.8; }
 .store-sort { display: flex; align-items: center; gap: 0.6rem; font-size: 0.82rem; color: var(--ink-soft); }
 .store-sort select { border: 1px solid var(--line); border-radius: 999px; padding: 0.5rem 0.9rem; background: #fff; font: inherit; color: var(--ink); }
 
@@ -408,6 +419,24 @@
 .store-footer-newsletter button { border: 0; background: var(--ink); color: #fff; border-radius: 999px; padding: 0.6rem 1.1rem; font-size: 0.8rem; font-weight: 700; }
 .store-footer-note { grid-column: 1 / -1; color: var(--ink-soft); font-size: 0.76rem; border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 1rem; }
 
+.store-account-page { display: grid; gap: clamp(1.5rem, 4vw, 2.5rem); }
+.store-account-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.store-account-head h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 0.4rem 0 0.6rem; }
+.store-account-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.store-account-orders { display: grid; gap: 1rem; }
+.store-account-orders h2 { font-size: 1.05rem; }
+.store-order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.store-order-list li { border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem 1.25rem; display: grid; gap: 0.45rem; background: #fff; }
+.store-order-list li p { margin: 0; }
+.store-order-top { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 1rem; }
+.store-order-top small { display: block; color: var(--ink-soft); font-size: 0.78rem; margin-top: 0.2rem; }
+.store-order-status { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; padding: 0.3rem 0.6rem; border-radius: 999px; background: #f2f1ec; color: var(--ink-soft); }
+.store-order-status.pending { background: #fff5e5; color: #9a6a13; }
+.store-order-status.confirmed, .store-order-status.fulfilled { background: #e9f8f1; color: #16845b; }
+.store-order-status.cancelled { background: #fdecec; color: #b23b3b; }
+.store-account-empty { border: 1px dashed var(--line); border-radius: 1rem; padding: 2rem; display: grid; gap: 0.75rem; justify-items: start; color: var(--ink-soft); }
+.store-account-empty p { font-size: 0.9rem; line-height: 1.6; }
+
 @media (max-width: 1024px) {
   .store-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .store-category-grid { grid-template-columns: repeat(2, 1fr); }
@@ -417,7 +446,8 @@
 }
 
 @media (max-width: 860px) {
-  .store-hero, .store-product-layout, .store-cart-layout, .store-checkout-layout, .store-reviews, .store-catalog-hero { grid-template-columns: 1fr; }
+  .store-hero, .store-product-layout, .store-cart-layout, .store-checkout-layout, .store-reviews, .store-catalog-hero, .store-account-grid { grid-template-columns: 1fr; }
+  .store-collection-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .store-hero-visual { aspect-ratio: 1; }
   .store-cart-summary { position: static; }
   .store-search input { width: 7rem; }
@@ -425,6 +455,7 @@
 
 @media (max-width: 640px) {
   .store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .store-collection-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
   .store-form-grid { grid-template-columns: 1fr; }
   .store-payment-options { grid-template-columns: 1fr; }
   .store-cart-item { grid-template-columns: 4.5rem 1fr; }
@@ -432,6 +463,8 @@
   .store-header { gap: 1rem; padding: 1rem; }
   .store-search { display: none; }
   .store-account span { display: none; }
+  .store-order-top { grid-template-columns: 1fr auto; }
+  .store-order-top > b:last-child { grid-column: 1; }
   .store-footer { grid-template-columns: 1fr; }
   .store-banner { margin: 0 1rem; }
 }

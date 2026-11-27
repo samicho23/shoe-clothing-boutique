@@ -11,7 +11,7 @@ export const registerSchema = z.object({
   email: z.string().email().transform((value) => value.toLowerCase()),
   phoneNumber: z.string().trim().regex(/^\+?[0-9\s()-]{7,30}$/, 'Enter a valid phone number'),
   password: z.string().min(8).max(128),
-})
+}).strict()
 
 export const forgotPasswordSchema = z.object({
   email: z.string().email().transform((value) => value.toLowerCase()),

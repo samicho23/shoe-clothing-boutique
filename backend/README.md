@@ -10,7 +10,7 @@ npm exec prisma db seed
 npm run dev
 ```
 
-Set `DATABASE_URL` in `.env` to your PostgreSQL connection string. For the included development Docker stack, use `postgresql://boutique:boutique_dev_password@localhost:5433/boutique_db`.
+Copy `.env.example` to `.env` before starting the backend. Set `DATABASE_URL` to your PostgreSQL connection string. For the included development Docker stack, use `postgresql://boutique:boutique_dev_password@localhost:5433/boutique_db`. Keep `NODE_ENV=development` locally; production requires an explicitly configured `JWT_SECRET`.
 
 The initial schema migration is stored in `prisma/migrations/20261111223000_init`. The API is available at `http://localhost:4000/api/v1`.
 

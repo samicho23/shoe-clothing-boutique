@@ -1,19 +1,24 @@
 import { useState, type FormEvent } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useCart } from '../../contexts/CartContext'
 
 const navLinks = [
   { label: 'Home', to: '/' },
-  { label: 'Shop', to: '/shop' },
-  { label: 'New arrivals', to: '/shop?sort=new' },
+  { label: 'Shoes', to: '/shop?category=Shoes' },
+  { label: 'T-shirts', to: '/shop?category=T-shirts' },
+  { label: 'Shorts', to: '/shop?category=Shorts' },
+  { label: 'Shirts', to: '/shop?category=Shirts' },
+  { label: 'Trousers', to: '/shop?category=Trousers' },
+  { label: 'Shop all', to: '/shop' },
 ]
 
 export function ShopLayout() {
   const { user } = useAuth()
   const { count } = useCart()
   const navigate = useNavigate()
+  const location = useLocation()
   const [query, setQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -25,6 +30,7 @@ export function ShopLayout() {
   }
 
   const firstName = user?.name?.split(' ')[0]
+  const accountPath = user?.role === 'CUSTOMER' || !user ? '/account' : '/dashboard'
 
   return <div className="store">
     <div className="store-announcement">Free shipping on orders over $100 · 30-day returns</div>
@@ -32,9 +38,13 @@ export function ShopLayout() {
       <button className="store-menu-toggle" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu size={22} /></button>
       <Link to="/" className="store-logo">boutique</Link>
       <nav className="store-nav">
-        {navLinks.map((link) => link.to.includes('?')
-          ? <Link key={link.label} to={link.to}>{link.label}</Link>
-          : <NavLink key={link.label} to={link.to} end>{link.label}</NavLink>)}
+        {navLinks.map((link) => {
+          const selectedCategory = new URLSearchParams(location.search).get('category')
+          const active = link.to === '/' ? location.pathname === '/' : link.to.includes('category=')
+            ? selectedCategory === link.label
+            : link.to === '/shop' && location.pathname === '/shop' && !selectedCategory
+          return <Link key={link.label} to={link.to} className={active ? 'active' : undefined}>{link.label}</Link>
+        })}
       </nav>
       <div className="store-actions">
         <form className="store-search" onSubmit={search}>
@@ -42,7 +52,7 @@ export function ShopLayout() {
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products" aria-label="Search products" />
         </form>
         {user
-          ? <Link to="/dashboard" className="store-account"><User size={18} /><span>{firstName ?? 'Account'}</span></Link>
+          ? <Link to={accountPath} className="store-account"><User size={18} /><span>{firstName ?? 'Account'}</span></Link>
           : <Link to="/login" className="store-account"><User size={18} /><span>Sign in</span></Link>}
         <Link to="/cart" className="store-cart" aria-label={`Bag, ${count} items`}>
           <ShoppingBag size={20} />
@@ -54,7 +64,7 @@ export function ShopLayout() {
     {menuOpen && <div className="store-mobile-nav">
       <div className="store-mobile-head"><span className="store-logo">boutique</span><button aria-label="Close menu" onClick={() => setMenuOpen(false)}><X size={22} /></button></div>
       {navLinks.map((link) => <Link key={link.label} to={link.to} onClick={() => setMenuOpen(false)}>{link.label}</Link>)}
-      <Link to={user ? '/dashboard' : '/login'} onClick={() => setMenuOpen(false)}>{user ? 'My account' : 'Sign in'}</Link>
+      <Link to={user ? accountPath : '/login'} onClick={() => setMenuOpen(false)}>{user ? 'My account' : 'Sign in'}</Link>
     </div>}
 
     <Outlet />

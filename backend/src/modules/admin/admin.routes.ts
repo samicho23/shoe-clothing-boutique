@@ -4,8 +4,10 @@ import { requireAuth } from '../../middlewares/auth.middleware.js'
 import { requireRoles } from '../../middlewares/role.middleware.js'
 import { validateBody } from '../../middlewares/validate.middleware.js'
 import { writeAuditLog } from '../../utils/audit-log.js'
+import { hashPassword } from '../../utils/password.js'
 import {
   gallerySchema,
+  staffCreateSchema,
   galleryUpdateSchema,
   newsSchema,
   newsUpdateSchema,
@@ -19,6 +21,41 @@ export const adminRoutes = Router()
 adminRoutes.use(requireAuth, requireRoles('ADMIN'))
 
 const getRouteId = (request: Request) => typeof request.params.id === 'string' ? request.params.id : undefined
+
+const staffSelect = {
+  id: true,
+  firstName: true,
+  lastName: true,
+  email: true,
+  phoneNumber: true,
+  status: true,
+  createdAt: true,
+  roles: { select: { role: { select: { id: true, name: true } } } },
+} as const
+
+type StaffRecord = {
+  id: string
+  firstName: string
+  lastName: string
+  email: string | null
+  phoneNumber: string | null
+  status: string
+  createdAt: Date
+  roles: Array<{ role: { id: string; name: string } }>
+}
+
+const asStaff = (user: StaffRecord) => ({
+  id: user.id,
+  firstName: user.firstName,
+  lastName: user.lastName,
+  name: `${user.firstName} ${user.lastName}`.trim(),
+  email: user.email ?? '',
+  phoneNumber: user.phoneNumber ?? '',
+  status: user.status,
+  role: user.roles[0]?.role.name ?? 'UNASSIGNED',
+  roleId: user.roles[0]?.role.id ?? null,
+  createdAt: user.createdAt.toISOString(),
+})
 
 adminRoutes.get('/overview', async (_req, res) => {
   const [users, roles, auditLogs, products, openContacts] = await Promise.all([
@@ -41,13 +78,55 @@ adminRoutes.get('/audit-logs', async (req, res) => {
 })
 
 adminRoutes.get('/users', async (req, res) => {
-  const search = typeof req.query.search === 'string' ? req.query.search : undefined
-  const data = await prisma.user.findMany({
-    where: search ? { OR: [{ firstName: { contains: search, mode: 'insensitive' } }, { lastName: { contains: search, mode: 'insensitive' } }, { email: { contains: search, mode: 'insensitive' } }] } : undefined,
-    include: { roles: { include: { role: true } } },
+  const search = typeof req.query.search === 'string' ? req.query.search.trim() : ''
+  const staffOnly = req.query.scope === 'staff'
+  const users = await prisma.user.findMany({
+    where: {
+      AND: [
+        search ? { OR: [{ firstName: { contains: search, mode: 'insensitive' } }, { lastName: { contains: search, mode: 'insensitive' } }, { email: { contains: search, mode: 'insensitive' } }] } : {},
+        staffOnly ? { roles: { some: { role: { name: { in: ['ADMIN', 'MANAGER', 'CASHIER', 'INVENTORY_STAFF'] } } } } } : {},
+      ],
+    },
+    select: staffSelect,
     orderBy: { createdAt: 'desc' },
   })
-  res.json({ data })
+  res.json({ data: users.map(asStaff) })
+})
+
+adminRoutes.post('/users', validateBody(staffCreateSchema), async (req, res) => {
+  const { firstName, lastName, email, phoneNumber, password, role } = req.body
+  const existing = await prisma.user.findFirst({
+    where: phoneNumber ? { OR: [{ email }, { phoneNumber }] } : { email },
+  })
+  if (existing) {
+    res.status(409).json({ error: 'A user with that email or phone number already exists' })
+    return
+  }
+  const user = await prisma.user.create({
+    data: {
+      firstName,
+      lastName,
+      email,
+      phoneNumber: phoneNumber || null,
+      password: await hashPassword(password),
+      status: 'ACTIVE',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
+      roles: {
+        create: {
+          role: {
+            connectOrCreate: {
+              where: { name: role },
+              create: { name: role, description: `${role.toLowerCase()} access`, isSystem: true },
+            },
+          },
+        },
+      },
+    },
+    select: staffSelect,
+  })
+  await writeAuditLog(req, 'CREATE', 'User', user.id, { role })
+  res.status(201).json({ data: asStaff(user) })
 })
 
 adminRoutes.patch('/users/:id', validateBody(userUpdateSchema), async (req, res) => {
@@ -56,25 +135,63 @@ adminRoutes.patch('/users/:id', validateBody(userUpdateSchema), async (req, res)
     res.status(400).json({ error: 'A valid user id is required' })
     return
   }
-  const existing = await prisma.user.findUnique({ where: { id } })
+  const existing = await prisma.user.findUnique({ where: { id }, include: { roles: { include: { role: true } } } })
   if (!existing) {
     res.status(404).json({ error: 'User not found' })
     return
   }
-  const { status, roleIds } = req.body
+  const { status, roleIds, role } = req.body
+  if (id === req.user!.id) {
+    if (status && status !== 'ACTIVE') {
+      res.status(400).json({ error: 'You cannot suspend your own administrator account' })
+      return
+    }
+    if ((role && role !== 'ADMIN') || roleIds) {
+      res.status(400).json({ error: 'You cannot remove your own administrator access' })
+      return
+    }
+  }
+  const currentAdminRole = existing.roles.find((entry) => entry.role.name === 'ADMIN')
+  const nextIsAdmin = role
+    ? role === 'ADMIN'
+    : Array.isArray(roleIds)
+      ? Boolean(currentAdminRole && roleIds.includes(currentAdminRole.role.id))
+      : Boolean(currentAdminRole)
+  const nextIsActive = status ? status === 'ACTIVE' : existing.status === 'ACTIVE'
+  if (currentAdminRole && !(nextIsAdmin && nextIsActive)) {
+    const otherActiveAdmins = await prisma.user.count({
+      where: {
+        id: { not: id },
+        status: 'ACTIVE',
+        roles: { some: { role: { name: 'ADMIN' } } },
+      },
+    })
+    if (otherActiveAdmins === 0) {
+      res.status(400).json({ error: 'The boutique must keep at least one active administrator. Add or reactivate another administrator first.' })
+      return
+    }
+  }
   const user = await prisma.$transaction(async (transaction) => {
-    if (roleIds) {
+    if (role) {
+      const nextRole = await transaction.role.upsert({
+        where: { name: role },
+        update: {},
+        create: { name: role, description: `${role.toLowerCase()} access`, isSystem: true },
+      })
+      await transaction.userRole.deleteMany({ where: { userId: id } })
+      await transaction.userRole.create({ data: { userId: id, roleId: nextRole.id } })
+    } else if (roleIds) {
       await transaction.userRole.deleteMany({ where: { userId: id } })
       await transaction.userRole.createMany({ data: roleIds.map((roleId: string) => ({ userId: id, roleId })) })
     }
     return transaction.user.update({
       where: { id },
       data: status ? { status } : {},
-      include: { roles: { include: { role: true } } },
+      select: staffSelect,
     })
   })
-  await writeAuditLog(req, 'UPDATE', 'User', user.id, { status, roleIds })
-  res.json({ data: user })
+  await writeAuditLog(req, 'UPDATE', 'User', user.id, { status, role })
+  res.json({ data: asStaff(user) })
 })
 
 adminRoutes.get('/news', async (_req, res) => {

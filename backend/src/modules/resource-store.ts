@@ -41,7 +41,7 @@ export const listResource = async (name: ResourceName, search = ''): Promise<Res
     }
     case 'users': {
       const rows = await prisma.user.findMany({ where: term ? { OR: [{ firstName: { contains: term, mode: 'insensitive' } }, { lastName: { contains: term, mode: 'insensitive' } }, { email: { contains: term, mode: 'insensitive' } }] } : {}, include: { roles: { include: { role: true } } }, orderBy: { createdAt: 'desc' } })
-      return rows.map((row) => asRecord({ id: row.id, createdAt: row.createdAt, name: `${row.firstName} ${row.lastName}`, email: row.email ?? '', role: row.roles[0]?.role.name ?? 'CASHIER', status: row.status }))
+      return rows.map((row) => asRecord({ id: row.id, createdAt: row.createdAt, name: `${row.firstName} ${row.lastName}`, email: row.email ?? '', role: row.roles[0]?.role.name ?? 'UNASSIGNED', status: row.status }))
     }
   }
 }

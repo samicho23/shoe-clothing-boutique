@@ -30,6 +30,7 @@ import { CatalogPage } from '../pages/shop/CatalogPage'
 import { ProductPage } from '../pages/shop/ProductPage'
 import { CartPage } from '../pages/shop/CartPage'
 import { CheckoutPage } from '../pages/shop/CheckoutPage'
+import { AccountPage } from '../pages/shop/AccountPage'
 
 export function AppRoutes() {
   return <Routes>
@@ -43,27 +44,26 @@ export function AppRoutes() {
       <Route path="shop/:productId" element={<ProductPage />} />
       <Route path="cart" element={<CartPage />} />
       <Route path="checkout" element={<CheckoutPage />} />
+      <Route path="account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
     </Route>
     <Route path="/storefront" element={<Navigate to="/" replace />} />
     <Route path="/unauthorized" element={<UnauthorizedPage />} />
-    <Route element={<App />}>
-      <Route path="/dashboard" element={<DashboardPage />} />
-    </Route>
     <Route element={<ProtectedRoute><App /></ProtectedRoute>}>
-      <Route path="/pos" element={<PosPage />} />
-      <Route path="/sales" element={<SalesPage />} />
-      <Route path="/orders" element={<OrdersPage />} />
-      <Route path="/payments" element={<PaymentsPage />} />
-      <Route path="/products" element={<ProductsPage />} />
-      <Route path="/categories" element={<CategoriesPage />} />
-      <Route path="/inventory" element={<InventoryPage />} />
-      <Route path="/purchases" element={<PurchasesPage />} />
-      <Route path="/customers" element={<CustomersPage />} />
-      <Route path="/suppliers" element={<SuppliersPage />} />
-      <Route path="/users" element={<UsersPage />} />
-      <Route path="/reports" element={<ReportsPage />} />
-      <Route path="/settings" element={<SettingsPage />} />
-      <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/dashboard" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'CASHIER', 'INVENTORY_STAFF']}><DashboardPage /></RoleBasedRoute>} />
+      <Route path="/pos" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'CASHIER']}><PosPage /></RoleBasedRoute>} />
+      <Route path="/sales" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'CASHIER']}><SalesPage /></RoleBasedRoute>} />
+      <Route path="/orders" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'CASHIER']}><OrdersPage /></RoleBasedRoute>} />
+      <Route path="/payments" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'CASHIER']}><PaymentsPage /></RoleBasedRoute>} />
+      <Route path="/products" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'INVENTORY_STAFF']}><ProductsPage /></RoleBasedRoute>} />
+      <Route path="/categories" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'INVENTORY_STAFF']}><CategoriesPage /></RoleBasedRoute>} />
+      <Route path="/inventory" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'INVENTORY_STAFF']}><InventoryPage /></RoleBasedRoute>} />
+      <Route path="/purchases" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'INVENTORY_STAFF']}><PurchasesPage /></RoleBasedRoute>} />
+      <Route path="/customers" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'CASHIER']}><CustomersPage /></RoleBasedRoute>} />
+      <Route path="/suppliers" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'INVENTORY_STAFF']}><SuppliersPage /></RoleBasedRoute>} />
+      <Route path="/users" element={<RoleBasedRoute roles={['ADMIN']}><UsersPage /></RoleBasedRoute>} />
+      <Route path="/reports" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER']}><ReportsPage /></RoleBasedRoute>} />
+      <Route path="/settings" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER']}><SettingsPage /></RoleBasedRoute>} />
+      <Route path="/profile" element={<RoleBasedRoute roles={['ADMIN', 'MANAGER', 'CASHIER', 'INVENTORY_STAFF', 'CUSTOMER']}><ProfilePage /></RoleBasedRoute>} />
       <Route path="/admin" element={<RoleBasedRoute roles={['ADMIN']}><AdminPage /></RoleBasedRoute>} />
     </Route>
     <Route path="*" element={<NotFoundPage />} />

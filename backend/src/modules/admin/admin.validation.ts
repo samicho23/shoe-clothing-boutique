@@ -2,9 +2,23 @@ import { z } from 'zod'
 
 const optionalText = (max: number) => z.string().trim().max(max).optional()
 
+export const staffRoleSchema = z.enum(['ADMIN', 'MANAGER', 'CASHIER', 'INVENTORY_STAFF'])
+
+export const staffCreateSchema = z.object({
+  firstName: z.string().trim().min(1).max(40),
+  lastName: z.string().trim().min(1).max(40),
+  email: z.string().email().transform((value) => value.toLowerCase()),
+  phoneNumber: z.string().trim().regex(/^\+?[0-9\s()-]{7,30}$/, 'Enter a valid phone number').optional(),
+  password: z.string().min(8).max(128),
+  role: staffRoleSchema,
+}).strict()
+
 export const userUpdateSchema = z.object({
   status: z.enum(['PENDING', 'ACTIVE', 'SUSPENDED']).optional(),
   roleIds: z.array(z.string().min(1)).min(1).optional(),
+  role: staffRoleSchema.optional(),
+}).strict().refine((value) => value.status || value.roleIds || value.role, {
+  message: 'Provide a status or a role to update',
 })
 
 export const newsSchema = z.object({

@@ -1,18 +1,65 @@
 services:
+  redis:
+    image: redis:7-alpine
+    container_name: boutique-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: boutique-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-boutique}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-boutique_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-boutique_db}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   backend:
     build:
       context: .
       dockerfile: Dockerfile
+    container_name: boutique-backend
     restart: unless-stopped
     env_file:
       - .env
     environment:
       NODE_ENV: production
+      PORT: ${PORT:-4000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-boutique}:${POSTGRES_PASSWORD:-boutique_dev_password}@postgres:5432/${POSTGRES_DB:-boutique_db}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the backend .env file}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      POSTMARK_SERVER_TOKEN: ${POSTMARK_SERVER_TOKEN:-}
+      POSTMARK_FROM_EMAIL: ${POSTMARK_FROM_EMAIL:-}
+      POSTMARK_MESSAGE_STREAM: ${POSTMARK_MESSAGE_STREAM:-outbound}
+      REDIS_URL: redis://redis:6379
     ports:
-      - "${PORT:-4000}:4000"
+      - "${PORT:-4000}:${PORT:-4000}"
     volumes:
       - backend_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
 volumes:
   backend_uploads:
-
+  postgres_data:
+  redis_data:

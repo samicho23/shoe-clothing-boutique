@@ -76,4 +76,21 @@ export type PlacedOrder = {
 
 export const placeOrder = async (input: OrderInput) => (await api.post<{ data: PlacedOrder }>('/public/orders', input)).data.data
 
+export type MyOrder = {
+  id: string
+  reference: string
+  status: string
+  paymentMethod: string
+  subtotal: number
+  shippingFee: number
+  total: number
+  customerName: string
+  address: string
+  city: string
+  createdAt: string
+  items: Array<{ id: string; productName: string; sku: string; size?: string | null; color?: string | null; unitPrice: number; quantity: number; lineTotal: number }>
+}
+
+export const getMyOrders = async () => (await api.get<{ data: MyOrder[] }>('/public/orders')).data.data
+
 export const getShippingRules = async () => (await api.get<{ data: { freeShippingThreshold: number; flatShippingFee: number } }>('/public/shipping')).data.data

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getPublicCatalog, getShippingRules } from './publicApi'
+import { getMyOrders, getPublicCatalog, getShippingRules } from './publicApi'
 
 export const useCatalog = () => useQuery({
   queryKey: ['public-catalog'],
@@ -11,4 +11,10 @@ export const useShippingRules = () => useQuery({
   queryKey: ['public-shipping'],
   queryFn: getShippingRules,
   staleTime: 60_000,
+})
+
+export const useMyOrders = () => useQuery({
+  queryKey: ['my-orders'],
+  queryFn: getMyOrders,
+  staleTime: 30_000,
 })

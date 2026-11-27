@@ -1,11 +1,19 @@
 import { Router } from 'express'
 import { requireAuth } from '../middlewares/auth.middleware.js'
+import { requireRoles } from '../middlewares/role.middleware.js'
+import type { UserRole } from '../types/common.types.js'
 import { createResource, deleteResource, listResource, updateResource, type ResourceName } from './resource-store.js'
 import { writeAuditLog } from '../utils/audit-log.js'
 
 export const resourceRouter = (name: ResourceName) => {
   const router = Router()
-  router.use(requireAuth)
+  const access: Record<ResourceName, UserRole[]> = {
+    users: ['ADMIN'], inventory: ['ADMIN', 'MANAGER', 'INVENTORY_STAFF'],
+    purchases: ['ADMIN', 'MANAGER', 'INVENTORY_STAFF'], suppliers: ['ADMIN', 'MANAGER', 'INVENTORY_STAFF'],
+    categories: ['ADMIN', 'MANAGER', 'INVENTORY_STAFF'],
+    customers: ['ADMIN', 'MANAGER', 'CASHIER'], sales: ['ADMIN', 'MANAGER', 'CASHIER'], payments: ['ADMIN', 'MANAGER', 'CASHIER'],
+  }
+  router.use(requireAuth, requireRoles(...access[name]))
   router.get('/', async (req, res) => {
     const data = await listResource(name, String(req.query.search ?? ''))
     res.json({ data, total: data.length })

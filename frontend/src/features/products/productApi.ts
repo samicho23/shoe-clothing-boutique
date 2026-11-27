@@ -1,5 +1,5 @@
 import { api } from '../../services/api'
-import type { Product, ProductInput } from './productTypes'
+import type { Product, ProductInput, ProductUpdateInput } from './productTypes'
 
 type ApiProduct = Omit<Product, 'price' | 'cost' | 'image'> & { price: number }
 
@@ -18,4 +18,13 @@ export const getProducts = async (params?: { search?: string; category?: string 
 export const createProduct = async (product: ProductInput) => {
   const response = (await api.post<{ data: ApiProduct }>('/products', product)).data.data
   return normalizeProduct(response)
+}
+
+export const updateProduct = async (id: string, product: ProductUpdateInput) => {
+  const response = (await api.patch<{ data: ApiProduct }>(`/products/${id}`, product)).data.data
+  return normalizeProduct(response)
+}
+
+export const deleteProduct = async (id: string) => {
+  await api.delete(`/products/${id}`)
 }

@@ -55,7 +55,7 @@ export function CheckoutPage() {
     </dl>
     <div className="store-confirm-actions">
       <Link to="/shop" className="store-button">Keep shopping</Link>
-      <Link to="/dashboard" className="store-button ghost">Go to dashboard</Link>
+      <Link to="/account" className="store-button ghost">View your orders</Link>
     </div>
   </section>
 
