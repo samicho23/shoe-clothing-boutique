@@ -3,7 +3,7 @@
 ## Docker Compose
 
 1. Copy `.env.example` to `.env`.
-2. Set a production `JWT_SECRET` and a production `DATABASE_URL`.
+2. Set a production `JWT_SECRET`, `DATABASE_URL`, `POSTMARK_SERVER_TOKEN`, and `POSTMARK_FROM_EMAIL`.
 3. Start the API:
 
 ```bash

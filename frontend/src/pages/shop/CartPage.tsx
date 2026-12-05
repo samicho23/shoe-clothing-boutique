@@ -9,8 +9,8 @@ export function CartPage() {
   const { items, subtotal, updateQuantity, removeItem, clear } = useCart()
   const { user } = useAuth()
   const { data: rules } = useShippingRules()
-  const threshold = rules?.freeShippingThreshold ?? 100
-  const flatFee = rules?.flatShippingFee ?? 10
+  const threshold = rules?.freeShippingThreshold ?? 5000
+  const flatFee = rules?.flatShippingFee ?? 250
   const shippingFee = subtotal === 0 || subtotal >= threshold ? 0 : flatFee
   const total = Math.round((subtotal + shippingFee) * 100) / 100
   const remaining = Math.max(threshold - subtotal, 0)

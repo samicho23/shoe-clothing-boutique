@@ -89,7 +89,7 @@ export function ProductPage() {
         </> : <p className="store-sold-out">This piece is currently sold out.</p>}
 
         <ul className="store-perks">
-          <li><Truck size={16} /> Free shipping on orders over $100</li>
+          <li><Truck size={16} /> Free delivery on orders over Br 5,000</li>
           <li><Check size={16} /> 30-day free returns</li>
         </ul>
       </div>

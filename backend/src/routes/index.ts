@@ -15,6 +15,7 @@ import { adminRoutes } from '../modules/admin/admin.routes.js'
 import { metaRoutes } from '../modules/meta/meta.routes.js'
 import { orderRoutes } from '../modules/orders/order.routes.js'
 import { publicRoutes } from '../modules/public/public.routes.js'
+import { verificationRoutes } from '../modules/verification/verification.routes.js'
 
 export const apiRoutes = Router()
 
@@ -34,3 +35,4 @@ apiRoutes.use('/admin', adminRoutes)
 apiRoutes.use('/orders', orderRoutes)
 apiRoutes.use('/meta', metaRoutes)
 apiRoutes.use('/public', publicRoutes)
+apiRoutes.use('/verification', verificationRoutes)

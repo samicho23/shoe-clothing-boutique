@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   PasswordResetToken: 'PasswordResetToken',
+  EmailVerificationToken: 'EmailVerificationToken',
   Role: 'Role',
   Permission: 'Permission',
   UserRole: 'UserRole',
@@ -121,6 +122,18 @@ export const PasswordResetTokenScalarFieldEnum = {
 } as const
 
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const EmailVerificationTokenScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailVerificationTokenScalarFieldEnum = (typeof EmailVerificationTokenScalarFieldEnum)[keyof typeof EmailVerificationTokenScalarFieldEnum]
 
 
 export const RoleScalarFieldEnum = {
@@ -383,6 +396,9 @@ export const OrderScalarFieldEnum = {
   userId: 'userId',
   status: 'status',
   paymentMethod: 'paymentMethod',
+  paymentStatus: 'paymentStatus',
+  paymentReference: 'paymentReference',
+  paidAt: 'paidAt',
   subtotal: 'subtotal',
   shippingFee: 'shippingFee',
   total: 'total',

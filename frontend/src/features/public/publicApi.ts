@@ -62,6 +62,8 @@ export type PlacedOrder = {
   reference: string
   status: string
   paymentMethod: string
+  paymentStatus?: string
+  paid?: boolean
   subtotal: number
   shippingFee: number
   total: number
@@ -75,6 +77,22 @@ export type PlacedOrder = {
 }
 
 export const placeOrder = async (input: OrderInput) => (await api.post<{ data: PlacedOrder }>('/public/orders', input)).data.data
+
+export type PaymentSession = { txRef: string; checkoutUrl: string; mode: 'live' | 'test' | 'demo' }
+export type PaymentProvider = { id: 'telebirr' | 'cbebirr' | 'awashbirr' | 'bank' | 'card'; label: string; hint: string }
+export type PaymentConfig = { provider: string; mode: 'live' | 'test' | 'demo'; currency: string; methods: PaymentProvider[] }
+
+export const getPaymentConfig = async () => (await api.get<{ data: PaymentConfig }>('/public/payments/config')).data.data
+
+export const startOrderPayment = async (
+  reference: string,
+  method: OrderInput['paymentMethod'],
+  provider?: PaymentProvider['id'],
+) => (await api.post<{ data: PaymentSession }>(`/public/orders/${encodeURIComponent(reference)}/payment`, { method, provider })).data.data
+
+export const verifyOrderPayment = async (reference: string) => (
+  await api.get<{ data: PlacedOrder }>(`/public/orders/${encodeURIComponent(reference)}/verify`)
+).data.data
 
 export type MyOrder = {
   id: string

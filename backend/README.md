@@ -10,7 +10,7 @@ npm exec prisma db seed
 npm run dev
 ```
 
-Copy `.env.example` to `.env` before starting the backend. Set `DATABASE_URL` to your PostgreSQL connection string. For the included development Docker stack, use `postgresql://boutique:boutique_dev_password@localhost:5433/boutique_db`. Keep `NODE_ENV=development` locally; production requires an explicitly configured `JWT_SECRET`.
+Copy `.env.example` to `.env` before starting the backend. Set `DATABASE_URL` to your PostgreSQL connection string. For the included development Docker stack, use `postgresql://boutique:boutique_dev_password@localhost:5433/boutique_db`. Keep `NODE_ENV=development` locally; production requires an explicitly configured `JWT_SECRET`, `POSTMARK_SERVER_TOKEN`, and `POSTMARK_FROM_EMAIL`.
 
 The initial schema migration is stored in `prisma/migrations/20261111223000_init`. The API is available at `http://localhost:4000/api/v1`.
 
@@ -36,4 +36,4 @@ POSTMARK_MESSAGE_STREAM=outbound
 REDIS_URL=redis://localhost:6379
 ```
 
-Postmark email sending is disabled until both Postmark variables are configured. Redis is also optional; call `connectRedis()` from `src/lib/redis.ts` when a feature needs a cache or queue connection.
+In local development, email verification links are logged when Postmark is not configured. Production startup requires both Postmark variables so account-verification emails can be sent. Redis is optional; call `connectRedis()` from `src/lib/redis.ts` when a feature needs a cache or queue connection.

@@ -18,6 +18,11 @@ export const orderSchema = z.object({
   paymentMethod: z.enum(['CASH', 'BANK_TRANSFER', 'CARD', 'MOBILE_MONEY']).default('CARD'),
 })
 
+export const orderPaymentSchema = z.object({
+  method: z.enum(['CASH', 'BANK_TRANSFER', 'CARD', 'MOBILE_MONEY']).default('CARD'),
+  provider: z.enum(['telebirr', 'cbebirr', 'awashbirr', 'bank', 'card']).optional(),
+})
+
 export const contactSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().email(),

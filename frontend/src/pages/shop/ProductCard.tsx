@@ -13,8 +13,8 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
       {soldOut && <em className="store-card-badge">Sold out</em>}
     </div>
     <div className="store-card-body">
-      <p className="store-card-category">{product.category}</p>
       <h3>{product.name}</h3>
+      <p className="store-card-category">Boutique Maison</p>
       <strong>{formatCurrency(price)}</strong>
     </div>
   </Link>

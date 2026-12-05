@@ -4,6 +4,7 @@ import { LoginPage } from '../pages/auth/LoginPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
 import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage'
+import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage'
 import { UnauthorizedPage } from '../pages/errors/UnauthorizedPage'
 import { NotFoundPage } from '../pages/errors/NotFoundPage'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -31,6 +32,7 @@ import { ProductPage } from '../pages/shop/ProductPage'
 import { CartPage } from '../pages/shop/CartPage'
 import { CheckoutPage } from '../pages/shop/CheckoutPage'
 import { AccountPage } from '../pages/shop/AccountPage'
+import { PaymentReturnPage } from '../pages/shop/PaymentReturnPage'
 
 export function AppRoutes() {
   return <Routes>
@@ -38,12 +40,14 @@ export function AppRoutes() {
     <Route path="/register" element={<RegisterPage />} />
     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
     <Route path="/reset-password" element={<ResetPasswordPage />} />
+    <Route path="/verify-email" element={<VerifyEmailPage />} />
     <Route path="/" element={<ShopLayout />}>
       <Route index element={<HomePage />} />
       <Route path="shop" element={<CatalogPage />} />
       <Route path="shop/:productId" element={<ProductPage />} />
       <Route path="cart" element={<CartPage />} />
       <Route path="checkout" element={<CheckoutPage />} />
+      <Route path="checkout/return" element={<PaymentReturnPage />} />
       <Route path="account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
     </Route>
     <Route path="/storefront" element={<Navigate to="/" replace />} />

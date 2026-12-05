@@ -4,8 +4,8 @@ import { NotFoundError } from '../../errors/NotFoundError.js'
 import type { AuthUser } from '../../types/common.types.js'
 import { generateReference } from '../../utils/generate-reference.js'
 
-export const FREE_SHIPPING_THRESHOLD = 100
-export const FLAT_SHIPPING_FEE = 10
+export const FREE_SHIPPING_THRESHOLD = 5000
+export const FLAT_SHIPPING_FEE = 250
 
 type OrderItemInput = { variantId: string; quantity: number }
 
@@ -77,6 +77,7 @@ export const placeOrder = async (user: AuthUser, input: PlaceOrderInput) => {
         city: input.city,
         note: input.note,
         status: 'PENDING',
+        paymentStatus: 'PENDING',
         items: { create: orderItems },
       },
       include: { items: true },
@@ -103,6 +104,7 @@ export const placeOrder = async (user: AuthUser, input: PlaceOrderInput) => {
       reference: order.reference,
       status: order.status,
       paymentMethod: order.paymentMethod,
+      paymentStatus: order.paymentStatus,
       subtotal,
       shippingFee,
       total,

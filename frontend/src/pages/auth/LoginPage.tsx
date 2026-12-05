@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { isAxiosError } from 'axios'
 import { Eye, EyeOff, LockKeyhole, Mail, ArrowRight, Check, Chrome, Facebook } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { getRoleLandingPath } from '../../types/user'
@@ -13,17 +14,21 @@ export function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' })
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [verificationRequired, setVerificationRequired] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     setError('')
+    setVerificationRequired(false)
     setLoading(true)
     try {
       const user = await login(form)
       navigate(next && next.startsWith('/') ? next : getRoleLandingPath(user.role), { replace: true })
-    } catch {
-      setError('We could not sign you in. Check your email and password.')
+    } catch (error) {
+      const requiresVerification = isAxiosError(error) && error.response?.data?.code === 'EMAIL_VERIFICATION_REQUIRED'
+      setVerificationRequired(requiresVerification)
+      setError(requiresVerification ? 'Verify your email address before signing in.' : 'We could not sign you in. Check your email and password.')
     } finally {
       setLoading(false)
     }
@@ -35,6 +40,7 @@ export function LoginPage() {
       <label>Password<div className="password-field"><input required minLength={8} type={showPassword ? 'text' : 'password'} placeholder="Enter your password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div><LockKeyhole size={17} /></label>
       <div className="login-options"><label className="remember-me"><input type="checkbox" /><span><Check size={11} /></span>Remember me</label><Link className="forgot-password" to="/forgot-password">Forgot password?</Link></div>
       {error && <p className="auth-error" role="alert">{error}</p>}
+      {verificationRequired && <p className="auth-switch"><Link to={`/verify-email?email=${encodeURIComponent(form.email)}`}>Resend verification email</Link></p>}
       <button className="auth-submit" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}<ArrowRight size={17} /></button>
       <div className="login-divider"><span>Or login with</span></div>
       <div className="social-login"><button type="button"><Chrome size={14} />Google</button><button type="button"><Facebook size={14} />Facebook</button></div>

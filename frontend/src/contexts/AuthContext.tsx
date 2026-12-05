@@ -4,7 +4,7 @@ import { authStore } from '../features/auth/authStore'
 import type { LoginInput, RegisterInput } from '../features/auth/authTypes'
 import type { User } from '../types/user'
 
-type AuthContextValue = { user: User | null; isLoading: boolean; login: (input: LoginInput) => Promise<User>; register: (input: RegisterInput) => Promise<User>; logout: () => void }
+type AuthContextValue = { user: User | null; isLoading: boolean; login: (input: LoginInput) => Promise<User>; register: (input: RegisterInput) => Promise<void>; logout: () => void }
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isLoading,
     login: async (input: LoginInput) => { const result = await loginRequest(input); localStorage.setItem('boutique_token', result.token); authStore.setUser(result.user); setUser(result.user); return result.user },
-    register: async (input: RegisterInput) => { const result = await registerRequest(input); localStorage.setItem('boutique_token', result.token); authStore.setUser(result.user); setUser(result.user); return result.user },
+    register: async (input: RegisterInput) => { await registerRequest(input) },
     logout: () => { void logoutRequest().catch(() => undefined); authStore.clear(); setUser(null) },
   }), [user, isLoading])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

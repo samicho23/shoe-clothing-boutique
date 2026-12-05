@@ -14,6 +14,7 @@ export const swaggerDocument = {
   tags: [
     { name: 'Health', description: 'Service health checks' },
     { name: 'Auth', description: 'Authentication and current user operations' },
+    { name: 'Verification', description: 'Email verification operations' },
     { name: 'Products', description: 'Product catalog operations' },
     { name: 'Categories', description: 'Product category operations' },
     { name: 'Customers', description: 'Customer operations' },
@@ -314,6 +315,7 @@ export const swaggerDocument = {
             },
           },
           '401': { description: 'Invalid credentials', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+          '403': { description: 'Email verification required' },
           '400': { description: 'Invalid request body' },
         },
       },
@@ -341,9 +343,53 @@ export const swaggerDocument = {
           },
         },
         responses: {
-          '201': { description: 'Account created successfully' },
+          '201': { description: 'Account created; an email verification link has been sent' },
           '400': { description: 'Invalid request body' },
           '409': { description: 'Email or phone number already registered' },
+        },
+      },
+    },
+    '/api/v1/verification/email/verify': {
+      post: {
+        tags: ['Verification'],
+        summary: 'Verify an email address',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['token'],
+                properties: { token: { type: 'string', example: '64-character-email-verification-token' } },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Email verified and account activated' },
+          '400': { description: 'Verification token is invalid, expired, or already used' },
+        },
+      },
+    },
+    '/api/v1/verification/email/resend': {
+      post: {
+        tags: ['Verification'],
+        summary: 'Resend an email verification link',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email'],
+                properties: { email: { type: 'string', format: 'email' } },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Generic response to avoid exposing account status' },
+          '400': { description: 'Invalid email address' },
         },
       },
     },

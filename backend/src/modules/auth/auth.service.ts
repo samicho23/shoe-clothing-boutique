@@ -8,10 +8,13 @@ import { prisma } from '../../config/database.js'
 import { env } from '../../config/env.js'
 import { sendEmail } from '../../lib/postmark.js'
 import { logger } from '../../config/logger.js'
+import { sendRegistrationVerification } from '../verification/verification.service.js'
 
 export const login = async ({ email, password }: LoginInput) => {
   const user = await prisma.user.findUnique({ where: { email }, include: { roles: { include: { role: true } } } })
-  if (!user || user.status !== 'ACTIVE' || !user.email || !await comparePassword(password, user.password)) return null
+  if (!user || !user.email || !await comparePassword(password, user.password)) return null
+  if (!user.emailVerified) return { verificationRequired: true as const }
+  if (user.status !== 'ACTIVE') return null
   const assignedRole = user.roles[0]?.role.name
   if (!assignedRole) return null
   const role = assignedRole as UserRole
@@ -29,9 +32,8 @@ export const register = async ({ firstName, lastName, email, phoneNumber, passwo
       email,
       phoneNumber,
       password: await hashPassword(password),
-      status: 'ACTIVE',
-      emailVerified: true,
-      emailVerifiedAt: new Date(),
+      status: 'PENDING',
+      emailVerified: false,
       roles: {
         create: {
           role: {
@@ -44,8 +46,8 @@ export const register = async ({ firstName, lastName, email, phoneNumber, passwo
       },
     },
   })
-  const authUser = { id: user.id, name: `${user.firstName} ${user.lastName}`, email: user.email!, role: 'CUSTOMER' as UserRole }
-  return { token: signToken(authUser), user: authUser }
+  await sendRegistrationVerification(user.id, email)
+  return { message: 'Check your email for a link to verify your account.' }
 }
 
 export const getCurrentUser = (user: AuthUser | undefined) => user ?? null

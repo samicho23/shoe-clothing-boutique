@@ -7,6 +7,10 @@ export const loginController = async (req: Request, res: Response) => {
     res.status(401).json({ error: 'Invalid email or password' })
     return
   }
+  if ('verificationRequired' in result) {
+    res.status(403).json({ error: 'Verify your email address before signing in.', code: 'EMAIL_VERIFICATION_REQUIRED' })
+    return
+  }
   res.json({ data: result })
 }
 

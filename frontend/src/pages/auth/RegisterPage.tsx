@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { isAxiosError } from 'axios'
 import { ArrowRight, Check, Chrome, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
-import { getRoleLandingPath } from '../../types/user'
 import { AuthPageShell } from './LoginPage'
 
 export function RegisterPage() {
@@ -15,6 +15,7 @@ export function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [error, setError] = useState('')
+  const [canResendVerification, setCanResendVerification] = useState(false)
   const [loading, setLoading] = useState(false)
   const passwordsMatch = form.password === form.confirmPassword && form.confirmPassword.length > 0
 
@@ -29,12 +30,20 @@ export function RegisterPage() {
       return
     }
     setError('')
+    setCanResendVerification(false)
     setLoading(true)
     try {
-      const user = await register({ firstName: form.firstName.trim(), lastName: form.lastName.trim(), email: form.email, phoneNumber: form.phoneNumber.trim(), password: form.password })
-      navigate(next && next.startsWith('/') ? next : getRoleLandingPath(user.role), { replace: true })
-    } catch {
-      setError('This email or phone number may already be registered. Try signing in instead.')
+      await register({ firstName: form.firstName.trim(), lastName: form.lastName.trim(), email: form.email.trim(), phoneNumber: form.phoneNumber.trim(), password: form.password })
+      const verificationParams = new URLSearchParams({ email: form.email.trim() })
+      if (next && next.startsWith('/')) verificationParams.set('next', next)
+      navigate(`/verify-email?${verificationParams.toString()}`, { replace: true })
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 409) {
+        setError('This email or phone number may already be registered. Try signing in instead.')
+      } else {
+        setError('We could not complete registration. If your account was created, request a verification email.')
+        setCanResendVerification(true)
+      }
     } finally {
       setLoading(false)
     }
@@ -55,6 +64,7 @@ export function RegisterPage() {
       </div>
       <label className={`register-terms${error.startsWith('Please agree') ? ' register-terms-error' : ''}`}><input type="checkbox" checked={termsAccepted} aria-invalid={error.startsWith('Please agree')} onChange={(event) => { setTermsAccepted(event.target.checked); if (event.target.checked && error.startsWith('Please agree')) setError('') }} /><span aria-hidden="true">{termsAccepted && <Check size={11} />}</span>I agree to boutique’s <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</label>
       {error && <p className="auth-error" role="alert">{error}</p>}
+      {canResendVerification && <p className="auth-switch"><Link to={`/verify-email?email=${encodeURIComponent(form.email.trim())}`}>Request a verification email</Link></p>}
       <button className="auth-submit" disabled={loading}>{loading ? 'Creating account…' : 'Create account'}<ArrowRight size={17} /></button>
       <p className="register-footnote">Free to join · Faster checkout · Order tracking</p>
     </form>
